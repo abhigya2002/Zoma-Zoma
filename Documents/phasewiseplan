@@ -1,0 +1,438 @@
+# Phase-Wise Architecture Plan
+## AI-Powered Restaurant Recommendation System (Zomato Use Case)
+
+This document defines a phase-wise architecture and execution plan for building a restaurant recommendation system that combines structured data filtering with LLM-based reasoning.
+
+## High-Level Architecture
+
+Core layers:
+
+1. **Data Layer** ✅ COMPLETED
+   - Dataset ingestion, cleaning, transformation, and storage.
+   - Implemented in `phase2-data-foundation/`
+
+2. **Application Layer** ✅ COMPLETED
+   - User input APIs, validation, preference processing, and filtering.
+   - Implemented in `phase3-filtering-service/`
+
+3. **AI Orchestration Layer** ✅ COMPLETED
+   - Prompt construction, LLM invocation, ranking and explanation generation.
+   - Implemented in `phase4-llm-orchestration/`
+
+4. **Presentation Layer** ✅ COMPLETED
+   - Recommendation display for web/app/CLI.
+   - Implemented in `phase5-recommendation-api/`
+
+5. **Frontend Layer** 🔄 PLANNED
+   - User interface for restaurant recommendations.
+   - To be implemented in Phase 7.
+
+6. **Production Backend Layer** 🔄 PLANNED
+   - Enhanced backend with authentication, caching, and scaling.
+   - To be implemented in Phase 8.
+
+7. **Observability and Quality Layer** 🔄 PLANNED
+   - Logging, metrics, testing, guardrails, and feedback loop.
+   - To be implemented in Phase 6.
+
+---
+
+## Phase 1: Discovery and Requirements
+
+### Goal
+Translate the problem statement into clear functional and non-functional requirements.
+
+### Architecture Focus
+- Define user journey: input -> recommendations -> explanation.
+- Define entities: user preferences, restaurant metadata, recommendation result.
+- Define quality attributes: latency, reliability, explainability, maintainability.
+
+### Deliverables
+- Requirement specification document.
+- API contract draft for input and output schema.
+- Success metrics baseline:
+  - Relevance score (manual or heuristic)
+  - Response time target
+  - Minimum data coverage
+
+---
+
+## Phase 2: Data Ingestion and Preparation
+
+### Goal
+Build a reliable pipeline to load and preprocess restaurant data.
+
+### Components
+- Data Source Connector: Hugging Face dataset loader.
+- Data Preprocessor: null handling, normalization, deduplication.
+- Feature Extractor: name, location, cuisine, cost, rating, tags.
+- Storage:
+  - Option A: CSV/Parquet for quick prototyping.
+  - Option B: SQL (SQLite/PostgreSQL) for production-like querying.
+
+### Data Flow
+Dataset -> Raw Staging -> Cleaned Dataset -> Queryable Store
+
+### Deliverables
+- Repeatable ingestion script.
+- Data dictionary and schema.
+- Preprocessing report (dropped rows, fixed values, duplicates removed).
+
+---
+
+## Phase 3: User Preference and Filtering Service
+
+### Goal
+Implement deterministic filtering before LLM usage.
+
+### Components
+- Input Interface (API/UI form).
+- Validation Module:
+  - location required
+  - budget enum
+  - rating range checks
+- Rule-Based Filter Engine:
+  - strict filters (location, min rating)
+  - soft filters (optional preferences)
+- Candidate Builder:
+  - selects top N restaurants for LLM context.
+
+### Data Flow
+User Input -> Validation -> Filter Engine -> Candidate List
+
+### Deliverables
+- Input schema (JSON contract).
+- Filtering service module.
+- Unit tests for edge cases (no matches, ambiguous cuisine, invalid budget).
+
+---
+
+## Phase 4: LLM Recommendation Orchestration
+
+### Goal
+Use LLM to rank candidates and generate natural explanations.
+
+### Components
+- Prompt Builder:
+  - user preferences + candidate list + ranking instructions.
+- LLM Gateway:
+  - model abstraction, retries, timeout handling.
+- Output Parser:
+  - parse ranked response into structured format.
+- Safety and Control:
+  - fallback if model output is malformed.
+  - token budget control for cost and latency.
+
+### Data Flow
+Candidate List + Preferences -> Prompt Builder -> LLM -> Structured Recommendations
+
+### Deliverables
+- Prompt template versions (baseline + improved).
+- LLM orchestration service.
+- Parser and fallback logic.
+
+---
+
+## Phase 5: Recommendation API and Output Layer ✅ COMPLETED
+
+### Goal
+Expose recommendations in a user-friendly response format.
+
+### Components ✅ IMPLEMENTED
+- **Recommendation API Endpoint**:
+  - ✅ accepts preferences via GET/POST
+  - ✅ returns ranked restaurants and explanations
+  - ✅ Multiple output formats (JSON, CLI, Table, HTML)
+- **Response Formatter**:
+  - ✅ name, cuisine, rating, cost, explanation.
+  - ✅ Multiple rendering options
+- **UI Layer**:
+  - ✅ Interactive web demo at `/demo`
+  - ✅ CLI client for command-line usage
+  - ✅ HTML card renderer
+
+### Deliverables ✅ COMPLETED
+- ✅ API endpoint implementation (`phase5-recommendation-api/`)
+- ✅ Response schema documentation (Pydantic models)
+- ✅ Basic UI/CLI renderer (web demo + CLI client)
+- ✅ Integration with Phase 3 and Phase 4 services
+- ✅ Graceful fallback mechanisms
+
+### Current Architecture Status
+```
+┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
+│   Phase 5 API  │    │   Phase 4 LLM    │    │   Phase 3       │
+│   (Port 8003)  │◄──►│   (Port 8002)   │◄──►│   (Port 8001)   │
+│                 │    │                 │    │                 │
+│ - GET/POST      │    │ - Groq LLM      │    │ - Filtering     │
+│ - Multi-format  │    │ - Ranking       │    │ - Validation    │
+│ - CLI Client    │    │ - Explanations  │    │ - Candidates    │
+└─────────────────┘    └──────────────────┘    └─────────────────┘
+```
+
+---
+
+## Phase 6: Evaluation, Monitoring, and Iteration 🔄 PLANNED
+
+### Goal
+Measure quality and improve recommendation performance over time.
+
+### Components
+- **Offline Evaluation**:
+  - test dataset and scenario-based checks.
+  - A/B testing framework for recommendation quality.
+- **Runtime Monitoring**:
+  - latency, failure rates, token usage.
+  - Real-time metrics dashboard.
+- **Feedback Loop**:
+  - user thumbs up/down or relevance rating.
+  - Implicit feedback tracking (clicks, bookings).
+- **Continuous Improvement**:
+  - adjust filtering weights, prompt tuning, model settings.
+  - Model retraining pipeline.
+
+### Deliverables
+- Evaluation checklist and benchmark scenarios.
+- Monitoring dashboard (Grafana/Prometheus or equivalent).
+- Feedback collection system.
+- Iteration roadmap for v2 improvements.
+
+---
+
+## Phase 7: Frontend Development 🔄 PLANNED
+
+### Goal
+Build a modern, responsive web application for restaurant recommendations.
+
+### Components
+- **Web Frontend Framework**:
+  - React/Vue.js with TypeScript
+  - Component-based architecture
+  - State management (Redux/Vuex)
+- **User Interface**:
+  - Restaurant search and filtering
+  - Recommendation display with cards/list view
+  - Restaurant detail pages
+  - User preferences management
+- **User Experience**:
+  - Responsive design (mobile-first)
+  - Loading states and error handling
+  - Accessibility features
+  - Progressive Web App (PWA) features
+- **Integration**:
+  - API client with error handling
+  - Real-time updates
+  - Offline support
+
+### Deliverables
+- Complete web application
+- Mobile-responsive design
+- Component library
+- User authentication system
+- Restaurant detail pages
+- Search and filter UI
+- Recommendation display components
+
+### Tech Stack Options
+- **Option A**: React + TypeScript + Tailwind CSS + Vite
+- **Option B**: Vue.js + TypeScript + Element Plus + Vite
+- **Option C**: Next.js + TypeScript + Tailwind CSS
+
+---
+
+## Phase 8: Backend Enhancement and Production Readiness 🔄 PLANNED
+
+### Goal
+Prepare the system for production deployment with enterprise-grade features.
+
+### Components
+- **Authentication & Authorization**:
+  - JWT-based authentication
+  - User roles and permissions
+  - OAuth2 integration (Google, Facebook)
+- **Database Enhancement**:
+  - PostgreSQL for production
+  - Database migrations
+  - Connection pooling
+  - Caching layer (Redis)
+- **API Gateway & Load Balancing**:
+  - Nginx/Traefik as API gateway
+  - Load balancing for microservices
+  - Rate limiting and throttling
+- **Monitoring & Observability**:
+  - Structured logging (ELK stack)
+  - Metrics collection (Prometheus)
+  - Distributed tracing (Jaeger)
+  - Health checks and circuit breakers
+- **Security**:
+  - Input validation and sanitization
+  - CORS configuration
+  - API key management
+  - Security headers
+- **Performance**:
+  - Response caching
+  - Database query optimization
+  - Async processing for heavy operations
+  - CDN integration
+
+### Deliverables
+- Production-ready backend services
+- Authentication system
+- Database schema and migrations
+- Monitoring and alerting setup
+- Security hardening
+- Performance optimization
+- Deployment scripts (Docker/Kubernetes)
+
+---
+
+## Phase 9: Deployment and DevOps 🔄 PLANNED
+
+### Goal
+Establish robust deployment pipeline and infrastructure.
+
+### Components
+- **Containerization**:
+  - Docker images for all services
+  - Docker Compose for local development
+  - Multi-stage builds for optimization
+- **Orchestration**:
+  - Kubernetes deployment manifests
+  - Helm charts for package management
+  - Service mesh (Istio/Linkerd)
+- **CI/CD Pipeline**:
+  - GitHub Actions/GitLab CI
+  - Automated testing and deployment
+  - Rollback mechanisms
+- **Infrastructure as Code**:
+  - Terraform for cloud resources
+  - Ansible for configuration management
+- **Environment Management**:
+  - Development, staging, production environments
+  - Environment-specific configurations
+  - Secrets management
+
+### Deliverables
+- Complete deployment pipeline
+- Infrastructure as code templates
+- Monitoring and alerting setup
+- Disaster recovery procedures
+- Performance testing suite
+
+---
+
+## Updated Tech Stack (Based on Current Implementation)
+
+### Backend ✅ IMPLEMENTED
+- **API Framework**: FastAPI (Python)
+- **Data Processing**: Pandas
+- **LLM Integration**: Groq API (Llama 3.1-8b-instant)
+- **Data Validation**: Pydantic
+- **HTTP Client**: Requests
+- **Testing**: Built-in test scripts
+- **CLI Tools**: Rich for enhanced output
+
+### Frontend 🔄 TO BE IMPLEMENTED
+- **Framework Options**:
+  - **Option A**: React + TypeScript + Tailwind CSS + Vite
+  - **Option B**: Vue.js + TypeScript + Element Plus + Vite  
+  - **Option C**: Next.js + TypeScript + Tailwind CSS
+- **State Management**: Redux/Vuex
+- **UI Components**: Custom component library
+- **HTTP Client**: Axios/Fetch API
+- **Build Tools**: Vite/Webpack
+
+### Production Backend 🔄 TO BE IMPLEMENTED
+- **Database**: PostgreSQL with Redis caching
+- **Authentication**: JWT + OAuth2
+- **API Gateway**: Nginx/Traefik
+- **Monitoring**: Prometheus + Grafana + ELK stack
+- **Containerization**: Docker + Kubernetes
+- **CI/CD**: GitHub Actions/GitLab CI
+
+### DevOps & Infrastructure 🔄 TO BE IMPLEMENTED
+- **Containerization**: Docker
+- **Orchestration**: Kubernetes
+- **Infrastructure as Code**: Terraform
+- **Configuration Management**: Ansible
+- **Secrets Management**: HashiCorp Vault/AWS Secrets Manager
+- **Load Balancing**: Nginx/HAProxy
+- **CDN**: CloudFlare/AWS CloudFront
+
+---
+
+## Current End-to-End Request Lifecycle ✅ IMPLEMENTED
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Frontend      │    │   Phase 5 API   │    │   Phase 4 LLM   │
+│   (Future)      │◄──►│   (Port 8003)   │◄──►│   (Port 8002)   │
+│                 │    │                 │    │                 │
+│ - Search UI     │    │ - GET/POST      │    │ - Groq LLM      │
+│ - Filter UI      │    │ - Multi-format  │    │ - Ranking       │
+│ - Results UI     │    │ - CLI Client    │    │ - Explanations  │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+                                │                       │
+                                ▼                       ▼
+                       ┌─────────────────┐    ┌─────────────────┐
+                       │   Phase 3       │    │   Phase 2       │
+                       │   (Port 8001)   │    │   Data Store    │
+                       │                 │    │                 │
+                       │ - Filtering     │    │ - Restaurant    │
+                       │ - Validation    │    │   Dataset       │
+                       │ - Candidates    │    │ - Processing    │
+                       └─────────────────┘    └─────────────────┘
+```
+
+**Current Flow:**
+1. User sends preferences (via CLI or API calls).
+2. Phase 5 API validates and orchestrates requests.
+3. Phase 3 filtering generates candidate restaurants.
+4. Phase 4 LLM ranks candidates and explains recommendations.
+5. Phase 5 API returns structured, user-friendly output.
+6. Multiple output formats supported (JSON, CLI, Table, HTML).
+
+**Future Flow with Frontend:**
+1. User interacts with web interface (Phase 7).
+2. Frontend calls Phase 5 API with preferences.
+3. Backend processes request through phases 3-4.
+4. Frontend displays recommendations with rich UI.
+5. User feedback collected for improvement (Phase 6).
+
+---
+
+## Current MVP Status ✅ COMPLETED
+
+### ✅ COMPLETED Deliverables:
+- ✅ Dataset ingestion is automated and reproducible (`phase2-data-foundation/`)
+- ✅ Filter engine supports location, budget, cuisine, and minimum rating (`phase3-filtering-service/`)
+- ✅ LLM returns ranked recommendations with meaningful explanations (`phase4-llm-orchestration/`)
+- ✅ Output includes all required fields (name, cuisine, rating, cost, explanation) (`phase5-recommendation-api/`)
+- ✅ Basic tests and error handling are in place
+- ✅ Multiple output formats (JSON, CLI, Table, HTML)
+- ✅ Graceful fallback mechanisms
+- ✅ Integration between all phases
+
+### 🔄 NEXT STEPS:
+1. **Phase 6**: Implement monitoring and evaluation framework
+2. **Phase 7**: Build modern web frontend
+3. **Phase 8**: Production-ready backend enhancements
+4. **Phase 9**: Deployment and DevOps setup
+
+---
+
+## Project Status Summary
+
+| Phase | Status | Port | Description |
+|-------|--------|------|-------------|
+| Phase 1 | ✅ Planning | - | Requirements and architecture |
+| Phase 2 | ✅ Complete | - | Data foundation and processing |
+| Phase 3 | ✅ Complete | 8001 | Filtering service |
+| Phase 4 | ✅ Complete | 8002 | LLM orchestration |
+| Phase 5 | ✅ Complete | 8003 | Recommendation API and output layer |
+| Phase 6 | 🔄 Planned | - | Monitoring and evaluation |
+| Phase 7 | 🔄 Planned | - | Frontend development |
+| Phase 8 | 🔄 Planned | - | Production backend |
+| Phase 9 | 🔄 Planned | - | Deployment and DevOps |
+
+**Current Architecture**: Fully functional microservices-based recommendation system with API-first design, ready for frontend integration and production deployment.

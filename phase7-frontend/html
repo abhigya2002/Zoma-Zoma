@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>zomato.rec - Personal Recommendations</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary": "#E23744", // Zomato Red
+                    "on-primary": "#ffffff",
+                    "surface": "#ffffff",
+                    "on-surface": "#1b1b1b",
+                    "outline": "#8f6f6e",
+                    "outline-variant": "#e4bebc",
+                    "surface-container-low": "#f6f3f2",
+            },
+            "borderRadius": {
+                    "DEFAULT": "8px",
+                    "lg": "8px",
+                    "xl": "12px",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "16px",
+                    "md": "16px",
+                    "sm": "8px",
+                    "base": "4px",
+                    "xs": "4px",
+                    "xl": "32px",
+                    "lg": "24px",
+                    "max-width": "1280px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Lexend"],
+                    "headline-lg": ["Lexend"],
+                    "display-xl": ["Lexend"],
+                    "body-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "label-md": ["Inter"],
+                    "title-lg": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+        .bg-split {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+        }
+        .top-red {
+            height: 40%;
+            background-color: #E23744;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 80px;
+        }
+        .bottom-white {
+            height: 60%;
+            background-color: #FFFFFF;
+        }
+    </style>
+</head>
+<body class="font-body-lg antialiased">
+<div class="bg-split relative">
+<!-- Top 40% Red Section -->
+<div class="top-red">
+<span class="font-headline-lg text-[40px] text-white tracking-tight">zomato.rec</span>
+</div>
+<!-- Bottom 60% White Section -->
+<div class="bottom-white"></div>
+<!-- Floating Preference Box -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="w-full max-w-4xl bg-white shadow-[0_20px_50px_rgba(0,0,0,0.1)] rounded-lg p-xl pointer-events-auto flex flex-col gap-lg border border-gray-100">
+<div class="text-center">
+<h1 class="font-headline-md text-headline-md text-on-surface mb-xl">where would you like to go today?</h1>
+</div>
+<!-- Primary Filters -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+<!-- Location -->
+<div class="flex flex-col gap-xs">
+<label class="font-label-md text-label-md text-gray-500 ml-xs">Location</label>
+<div class="flex items-center px-md py-sm bg-surface-container-low rounded-lg border border-transparent focus-within:border-primary transition-all">
+<span class="material-symbols-outlined text-primary mr-sm text-[20px]" data-icon="location_on">location_on</span>
+<input class="bg-transparent border-none focus:ring-0 w-full font-body-md text-body-md p-0" placeholder="e.g. Indiranagar" type="text"/>
+</div>
+</div>
+<!-- Cuisine -->
+<div class="flex flex-col gap-xs">
+<label class="font-label-md text-label-md text-gray-500 ml-xs">Cuisine</label>
+<div class="flex items-center px-md py-sm bg-surface-container-low rounded-lg border border-transparent focus-within:border-primary transition-all">
+<span class="material-symbols-outlined text-primary mr-sm text-[20px]" data-icon="restaurant">restaurant</span>
+<input class="bg-transparent border-none focus:ring-0 w-full font-body-md text-body-md p-0" placeholder="Italian, South Indian..." type="text"/>
+</div>
+</div>
+<!-- Budget -->
+<div class="flex flex-col gap-xs">
+<label class="font-label-md text-label-md text-gray-500 ml-xs">Budget</label>
+<div class="flex items-center px-md py-sm bg-surface-container-low rounded-lg border border-transparent focus-within:border-primary transition-all">
+<span class="material-symbols-outlined text-primary mr-sm text-[20px]" data-icon="payments">payments</span>
+<select class="bg-transparent border-none focus:ring-0 w-full font-body-md text-body-md p-0 cursor-pointer appearance-none">
+<option>Any Budget</option>
+<option>₹ (Pocket Friendly)</option>
+<option>₹₹ (Mid-range)</option>
+<option>₹₹₹ (Premium)</option>
+<option>₹₹₹₹ (Luxury)</option>
+</select>
+</div>
+</div>
+<!-- Rating -->
+<div class="flex flex-col gap-xs">
+<label class="font-label-md text-label-md text-gray-500 ml-xs">Rating</label>
+<div class="flex items-center px-md py-sm bg-surface-container-low rounded-lg border border-transparent focus-within:border-primary transition-all">
+<span class="material-symbols-outlined text-primary mr-sm text-[20px]" data-icon="star">star</span>
+<select class="bg-transparent border-none focus:ring-0 w-full font-body-md text-body-md p-0 cursor-pointer appearance-none">
+<option>4.5+ (Best Only)</option>
+<option>4.0+ (Great)</option>
+<option>3.5+ (Good)</option>
+<option>Any Rating</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Additional Preferences -->
+<div class="flex flex-col gap-xs mt-md">
+<label class="font-label-md text-label-md text-gray-500 ml-xs">Additional preferences</label>
+<div class="bg-surface-container-low rounded-lg p-md border border-transparent focus-within:border-primary transition-all">
+<textarea class="bg-transparent border-none focus:ring-0 w-full font-body-md text-body-md p-0 resize-none h-24" placeholder="e.g. Rooftop seating, pet-friendly, quiet for dates, or specific dietary requirements like vegan options..."></textarea>
+</div>
+</div>
+<!-- Search Button -->
+<button class="w-full bg-primary text-on-primary py-md rounded-lg font-headline-md text-headline-md hover:brightness-110 active:scale-[0.99] transition-all mt-md shadow-lg shadow-primary/20">
+                    Find Recommendations
+                </button>
+</div>
+</div>
+</div>
+</body></html>

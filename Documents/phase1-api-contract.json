@@ -1,0 +1,178 @@
+{
+  "version": "v1",
+  "service": "restaurant-recommendation",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/recommendations"
+  },
+  "request_schema": {
+    "type": "object",
+    "required": [
+      "location",
+      "budget",
+      "cuisine",
+      "min_rating"
+    ],
+    "properties": {
+      "location": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 100,
+        "description": "City or locality name, normalized case-insensitively."
+      },
+      "budget": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "description": "Budget tier, mapped to configurable price ranges."
+      },
+      "cuisine": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 100,
+        "description": "Preferred cuisine or cuisine keyword."
+      },
+      "min_rating": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 5.0,
+        "description": "Minimum acceptable restaurant rating."
+      },
+      "additional_preferences": {
+        "type": "string",
+        "maxLength": 300,
+        "description": "Optional notes such as family-friendly, quick service."
+      },
+      "top_k": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 5,
+        "description": "Number of recommendations requested."
+      },
+      "request_id": {
+        "type": "string",
+        "description": "Optional client-provided correlation ID for tracing."
+      }
+    },
+    "additionalProperties": false
+  },
+  "success_response_schema": {
+    "type": "object",
+    "required": [
+      "request_id",
+      "recommendations",
+      "metadata"
+    ],
+    "properties": {
+      "request_id": {
+        "type": "string"
+      },
+      "recommendations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "rank",
+            "restaurant_name",
+            "cuisine",
+            "rating",
+            "estimated_cost",
+            "explanation"
+          ],
+          "properties": {
+            "rank": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "restaurant_id": {
+              "type": "string",
+              "description": "Stable internal identifier when available."
+            },
+            "restaurant_name": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string"
+            },
+            "cuisine": {
+              "type": "string"
+            },
+            "rating": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 5.0
+            },
+            "estimated_cost": {
+              "type": "string",
+              "description": "Formatted cost value after normalization."
+            },
+            "explanation": {
+              "type": "string",
+              "maxLength": 400
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "metadata": {
+        "type": "object",
+        "required": [
+          "candidate_count",
+          "used_fallback",
+          "latency_ms"
+        ],
+        "properties": {
+          "candidate_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "used_fallback": {
+            "type": "boolean",
+            "description": "True when deterministic fallback replaced LLM output."
+          },
+          "latency_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "model": {
+            "type": "string",
+            "description": "Model name/version used for generation when available."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "error_response_schema": {
+    "type": "object",
+    "required": [
+      "error_code",
+      "message"
+    ],
+    "properties": {
+      "error_code": {
+        "type": "string",
+        "enum": [
+          "VALIDATION_ERROR",
+          "NO_RESULTS",
+          "DATA_UNAVAILABLE",
+          "LLM_TIMEOUT",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "message": {
+        "type": "string"
+      },
+      "details": {
+        "type": "object",
+        "description": "Optional key-value details for debugging and client handling."
+      }
+    },
+    "additionalProperties": false
+  }
+}
