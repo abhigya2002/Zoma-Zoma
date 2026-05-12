@@ -3,6 +3,7 @@
 Phase 5: Recommendation API Server
 """
 
+import os
 import sys
 import uvicorn
 
@@ -12,7 +13,7 @@ if __name__ == "__main__":
     uvicorn.run(
         "src.recommendation_service.api:app",
         host="0.0.0.0",
-        port=8003,
+        port=int(os.environ.get("PORT", 8003)),
         reload=False,
         log_level="info"
     )
